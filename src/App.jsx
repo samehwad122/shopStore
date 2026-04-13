@@ -1,13 +1,21 @@
-import Body from "./components/body";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
-import { AuthProvider } from "./context/AuthContext";
+import Body from "./components/Body";
+import Checkout from "./pages/Checkout";
+import ThankYou from "./pages/ThankYou";
+import GoogleShoppingMeta from "./components/GoogleShoppingMeta";
 
 function App() {
   return (
-    <AuthProvider>
+    <BrowserRouter>
+      <GoogleShoppingMeta />
       <Navbar />
-      <Body />
-    </AuthProvider>
+      <Routes>
+        <Route path="/" element={<Body />} />
+        <Route path="/checkout" element={<Checkout />} />
+        <Route path="/thank-you" element={<ThankYou />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
