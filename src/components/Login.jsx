@@ -4,16 +4,21 @@ import { useContext, useState } from "react";
 import { AuthContext } from "../context/AuthContext";
 
 function Login({ onClose, switchToRegister }) {
-  const { login } = useContext(AuthContext);
-  const { register, handleSubmit } = useForm();
-  const [error, setError] = useState("");
+  const { login, loading } = useContext(AuthContext);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm();
+  const [authError, setAuthError] = useState("");
 
   const onSubmit = (data) => {
-    const success = login(data);
-    if (success) {
+    setAuthError("");
+    const result = login(data);
+    if (result.success) {
       onClose();
     } else {
-      setError("Email or password is incorrect");
+      setAuthError(result.error);
     }
   };
 
@@ -21,25 +26,57 @@ function Login({ onClose, switchToRegister }) {
     <div className="p-3">
       <h4 className="mb-3">Login</h4>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <input
-          {...register("email", { required: true })}
-          type="email"
-          placeholder="Email"
-          className="form-control mb-2"
-        />
-        <input
-          {...register("password", { required: true })}
-          type="password"
-          placeholder="Password"
-          className="form-control mb-2"
-        />
-        {error && <p className="text-danger">{error}</p>}
-        <button type="submit" className="btn btn-primary w-100">
-          Login
+        <div className="mb-2">
+          <input
+            {...register("email", {
+              required: "Email is required",
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: "Please enter a valid email address",
+              },
+            })}
+            type="email"
+            placeholder="Email"
+            className={`form-control ${errors.email ? "is-invalid" : ""}`}
+            onChange={() => setAuthError("")}
+          />
+          {errors.email && (
+            <div className="invalid-feedback">{errors.email.message}</div>
+          )}
+        </div>
+        <div className="mb-2">
+          <input
+            {...register("password", {
+              required: "Password is required",
+              minLength: {
+                value: 6,
+                message: "Password must be at least 6 characters",
+              },
+            })}
+            type="password"
+            placeholder="Password"
+            className={`form-control ${errors.password ? "is-invalid" : ""}`}
+            onChange={() => setAuthError("")}
+          />
+          {errors.password && (
+            <div className="invalid-feedback">{errors.password.message}</div>
+          )}
+        </div>
+        {authError && (
+          <div className="alert alert-danger py-2 mb-2" role="alert">
+            {authError}
+          </div>
+        )}
+        <button
+          type="submit"
+          className="btn btn-primary w-100"
+          disabled={loading}
+        >
+          {loading ? "Logging in..." : "Login"}
         </button>
       </form>
       <p className="mt-2 text-center">
-        Don’t have an account?{" "}
+        Don&apos;t have an account?{" "}
         <button
           type="button"
           className="btn btn-link p-0"

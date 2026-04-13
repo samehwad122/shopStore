@@ -20,7 +20,7 @@ function Navbar() {
           <img src={logo} alt="logo" width="120" />
 
           <div
-            className="d-flex gap-3 position-absolute"
+            className="d-flex gap-3 align-items-center position-absolute"
             style={{ right: "20px" }}
           >
             {!user ? (
@@ -32,6 +32,9 @@ function Navbar() {
               </button>
             ) : (
               <>
+                <span className="text-white fw-semibold">
+                  Welcome, {user.name || user.email}
+                </span>
                 <button className="btn btn-danger" onClick={logout}>
                   Logout
                 </button>
@@ -55,10 +58,17 @@ function Navbar() {
       {authModal !== "none" && (
         <div className="cart-overlay" onClick={() => setAuthModal("none")}>
           <div
-            className="cart-sidebar bg-white p-3 shadow"
+            className="cart-sidebar bg-white p-3 shadow position-relative"
             style={{ width: "350px" }}
             onClick={(e) => e.stopPropagation()}
           >
+            <button
+              className="btn btn-sm btn-outline-secondary position-absolute"
+              style={{ top: "10px", right: "10px" }}
+              onClick={() => setAuthModal("none")}
+            >
+              <BsX size={20} />
+            </button>
             {authModal === "login" ? (
               <Login
                 onClose={() => setAuthModal("none")}
